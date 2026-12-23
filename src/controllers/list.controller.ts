@@ -24,9 +24,9 @@ export const listController = {
     async create(req: Request, res: Response) {
         const data: createListInput = await req.body;
 
-        await listService.create(data);
+        const created = await listService.create(data);
 
-        return res.sendStatus(201);
+        return res.status(201).json(created);
     },
 
     async update(req: Request<{ listId: string }>, res: Response) {
@@ -53,9 +53,9 @@ export const listController = {
         const { listId } = req.params;
         const { imdbId } = req.body;
 
-        await listService.addMovie(listId, imdbId);
+        const created = await listService.addMovie(listId, imdbId);
 
-        return res.sendStatus(201);
+        return res.status(201).json(created);
     },
 
     async deleteMovie(
