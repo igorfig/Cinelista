@@ -1,4 +1,4 @@
-import { NotFoundError } from "../errors/AppError.js";
+import { ConflictError, NotFoundError } from "../errors/AppError.js";
 import { listRepository } from "../repositories/list.repository.js";
 import type {
     createListInput,
@@ -26,7 +26,7 @@ export const listService = {
     },
 
     async update(listId: string, data: updateListInput) {
-        const list = await listRepository.existsById(listId);
+        const list = await listRepository.listExists(listId);
 
         if (!list) throw new NotFoundError("Lista");
 
@@ -36,7 +36,7 @@ export const listService = {
     },
 
     async delete(listId: string) {
-        const list = await listRepository.existsById(listId);
+        const list = await listRepository.listExists(listId);
 
         if (!list) throw new NotFoundError("Lista");
 
@@ -44,11 +44,19 @@ export const listService = {
     },
 
     async addMovie(listId: string, imdbId: string) {
-        const list = await listRepository.existsById(listId);
+        const list = await listRepository.listExists(listId);
 
         if (!list) throw new NotFoundError("Lista");
 
         const movie = await movieService.findOrCreate(imdbId);
+
+        const hasMovieOnList = await listRepository.movieExistsInList(
+            listId,
+            movie.id,
+        );
+        if (hasMovieOnList)
+            throw new ConflictError("Filme/série já está na lista");
+
         await listRepository.addMovie(listId, movie.id);
 
         return movie;
@@ -58,7 +66,7 @@ export const listService = {
         const { count } = await listRepository.deleteMovie(listId, movieId);
 
         if (count === 0) {
-            const list = await listRepository.existsById(listId);
+            const list = await listRepository.listExists(listId);
 
             if (!list) throw new NotFoundError("Lista");
             throw new NotFoundError("Filme/série na lista");
