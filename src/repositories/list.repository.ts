@@ -1,9 +1,11 @@
 import { prisma } from "../../lib/prisma.js";
+
 import type {
     createListInput,
     updateListInput,
 } from "../schemas/list.schema.js";
 import { omitUndefined } from "../utils/omitUndefined.js";
+import { translatePrismaError } from "../errors/prismaError.js";
 
 export const listRepository = {
     findAll() {
@@ -27,30 +29,56 @@ export const listRepository = {
         });
     },
 
-    update(listId: string, data: updateListInput) {
-        return prisma.list.update({
-            where: { id: listId },
-            data: omitUndefined(data),
-        });
+    async update(listId: string, data: updateListInput) {
+        try {
+            return await prisma.list.update({
+                where: { id: listId },
+                data: omitUndefined(data),
+            });
+        } catch (error) {
+            translatePrismaError(error);
+        }
     },
 
-    delete(listId: string) {
-        return prisma.list.delete({
-            where: { id: listId },
-        });
+    async delete(listId: string) {
+        try {
+            return await prisma.list.delete({
+                where: { id: listId },
+            });
+        } catch (error) {
+            translatePrismaError(error);
+        }
     },
 
-    addMovie(listId: string, movieId: string) {
-        return prisma.listMovie.create({
-            data: { listId, movieId },
-        });
+    async addMovie(listId: string, movieId: string) {
+        try {
+            return await prisma.listMovie.create({
+                data: { listId, movieId },
+            });
+        } catch (error) {
+            translatePrismaError(error);
+        }
     },
 
-    existsById(listId: string) {
-        return prisma.list.findUnique({
+    async listExists(listId: string) {
+        const list = await prisma.list.findUnique({
             where: { id: listId },
             select: { id: true },
         });
+
+        return list !== null;
+    },
+
+    async movieExistsInList(listId: string, movieId: string) {
+        const movieInList = await prisma.listMovie.findUnique({
+            where: {
+                listId_movieId: { listId, movieId },
+            },
+
+            select: { listId: true },
+        });
+
+        return movieInList !== null;
     },
 
     deleteMovie(listId: string, movieId: string) {

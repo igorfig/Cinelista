@@ -1,11 +1,12 @@
 export class AppError extends Error {
     constructor(
-        public readonly message: string,
+        message: string,
         public readonly statusCode = 500,
         public readonly code = "INTERNAL_ERROR",
         public readonly details?: unknown,
     ) {
         super(message);
+
         Error.captureStackTrace(this, this.constructor);
     }
 }
