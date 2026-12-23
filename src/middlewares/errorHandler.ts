@@ -1,5 +1,13 @@
 import type { NextFunction, Request, Response } from "express";
-import { AppError } from "../errors/AppError.js";
+import { AppError, InvalidJsonError } from "../errors/AppError.js";
+
+const isJsonParseError = (
+    err: unknown,
+): err is { type: "entity.parse.failed" } =>
+    typeof err === "object" &&
+    err !== null &&
+    "type" in err &&
+    err.type === "entity.parse.failed";
 
 export const notFoundHandler = (
     req: Request,
@@ -21,12 +29,14 @@ export const errorHandler = (
     res: Response,
     _next: NextFunction,
 ) => {
-    if (err instanceof AppError) {
-        return res.status(err.statusCode).json({
+    const error = isJsonParseError(err) ? new InvalidJsonError() : err;
+
+    if (error instanceof AppError) {
+        return res.status(error.statusCode).json({
             error: {
-                code: err.code,
-                message: err.message,
-                details: err.details,
+                code: error.code,
+                message: error.message,
+                details: error.details,
             },
         });
     }

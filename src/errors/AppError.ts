@@ -34,3 +34,9 @@ export class UnauthorizedError extends AppError {
         super(message, 401, "UNAUTHORIZED");
     }
 }
+
+export class InvalidJsonError extends AppError {
+    constructor() {
+        super("JSON inválido", 400, "INVALID_JSON");
+    }
+}
