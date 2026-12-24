@@ -40,3 +40,19 @@ export class InvalidJsonError extends AppError {
         super("JSON inválido", 400, "INVALID_JSON");
     }
 }
+
+export class SearchTooBroadError extends AppError {
+    constructor() {
+        super("Informe um título mais específico.", 400, "SEARCH_TOO_BROAD");
+    }
+}
+
+export class ExternalServiceError extends AppError {
+    constructor() {
+        super(
+            "Serviço externo indisponível no momento. Tente novamente mais tarde.",
+            502,
+            "EXTERNAL_SERVICE_ERROR",
+        );
+    }
+}
